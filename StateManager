@@ -1,0 +1,91 @@
+--[[
+
+//READ ME.
+
+BELOW IS THE FOLLOWING EXAMPLES ON HOW TO USE THIS STATE MACHINE.
+
+WHAT IS THIS USEFUL FOR?
+This is useful for anything that requires a character to go from one state to another. i.e. a player in a game could be in the "Idle" state, then they
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local sm = StateMachine.new()
+
+-- Add states
+sm:AddState("Idle")
+sm:AddState("Attack")
+sm:AddState("Run")
+
+-- Switch states
+sm:SetState("Idle")
+print(sm:GetState()) --> Idle
+
+sm:SetState("Attack")
+print(sm:GetState()) --> Attack
+
+-- Remove a state
+sm:RemoveState("Run")
+sm:SetState("Run")  -- warning: does not exist
+
+-- Clear all states
+sm:ClearStates()
+print(sm:GetState()) --> nil 
+
+-------------------------------------------------------------------------------------------------------------]]
+
+local module = {}
+
+local stateMachine = {}
+stateMachine._index = stateMachine
+
+--//creates a new state machine
+function module.new()
+	local self = setmetatable({}, stateMachine)
+	self.States = {}
+	self.currentState = nil
+	return self
+end
+
+--//Add a State
+function module:AddState(name)
+	if self.states[name] then
+		warn("State '" .. name .. "' already exists!")
+		return
+	end
+	self.states[name] = true
+end
+
+--//Set current state
+function module:SetState(name)
+	if not self.states[name] then
+		warn("State '" .. name .. "' does not exist!")
+		return
+	end
+	self.currentState = name
+end
+
+--//Get current state
+function module:GetState()
+	return self.currentState
+end
+
+--//Remove a specific state
+function module:RemoveState(name)
+	if not self.states[name] then
+		warn("State '" .. name .. "' does not exist!")
+		return
+	end
+	self.states[name] = nil
+	--//If removed state was current, clear current state
+	if self.currentState == name then
+		self.currentState = nil
+	end
+end
+
+--//clear all states
+function module:ClearStates()
+	self.states = {}
+	self.currentState = nil
+end
+
+return module
